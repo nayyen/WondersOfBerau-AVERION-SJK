@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # SERVICE 1: DATABASE SERVER (MARIADB)
+  db:
+    image: mariadb:11
+    container_name: AVERIONdbserver
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass123
+      MYSQL_DATABASE: wondersofberau
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: secret123
+    volumes:
+      # Menggunakan volume bernama 'db_data' untuk menyimpan data MySQL secara persisten
+      - db_data:/var/lib/mysql
+    networks:
+      - Averion
+
+  # SERVICE 2: WEB SERVER (APACHE + PHP)
+  web:
+    build: ./www
+    container_name: AVERIONwebserver
+    ports:
+      # Map port 8080 di host ke port 80 di container
+      - "8081:80"
+    volumes:
+      # Bind mount: Hubungkan folder lokal ./www ke folder /var/www/html di container
+      - ./www:/var/www/html
+    environment:
+      # Variabel lingkungan ini dapat diakses di PHP (meskipun kita pakai config.php)
+      DB_HOST: AVERIONdbserver
+      DB_NAME: wondersofberau
+      DB_USER: appuser
+      DB_PASSWORD: secret123
+    depends_on:
+      - db
+    networks:
+      - Averion
+
+  nagios:
+    image: jasonrivers/nagios
+    container_name: AVERIONnagios_container
+    ports:
+      # Map Port 8082 di host ke Port 80 Nagios (Web Interface)
+      - "8082:80" 
+      # Port 5666 untuk NRPE (Jika diperlukan monitoring lokal)
+      - "5666:5666" 
+    networks:
+      - Averion
+    depends_on:
+      - db
+      - web
+
+# Jaringan Bridge Eksternal yang menghubungkan kedua service
+networks:
+  Averion:
+    external: true
+
+# DEFINISI VOLUME (Bagian yang hilang dan harus ditambahkan!)
+volumes:
+  db_data:
+    # Volume ini akan dibuat oleh Docker untuk menyimpan data MariaDB
