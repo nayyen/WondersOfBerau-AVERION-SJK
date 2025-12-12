@@ -1,0 +1,13 @@
+# File yang harus diabaikan oleh Git
+
+# Abaikan folder volume MariaDB
+db_data/
+
+# Abaikan folder konfigurasi Nagios
+nagios_config/
+
+# Abaikan semua file cache, log, dan dependency
+*.log
+*.swp
+vendor/
+node_modules/
